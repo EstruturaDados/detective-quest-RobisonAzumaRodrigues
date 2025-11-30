@@ -1,0 +1,130 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h> // Para a função tolower()
+
+// --- 1. Definição da Estrutura (Struct Sala) ---
+// Representa um nó da árvore binária (uma sala na mansão)
+typedef struct Sala {
+    char nome[50];
+    struct Sala *esquerda; // Ponteiro para o caminho esquerdo
+    struct Sala *direita;  // Ponteiro para o caminho direito
+} Sala;
+
+// --- 2. Função para Criar um Novo Nó (criarSala) ---
+// Aloca dinamicamente memória para uma nova sala e a inicializa.
+Sala* criarSala(const char *nome) {
+    // Alocação dinâmica de memória no heap
+    Sala *novaSala = (Sala*)malloc(sizeof(Sala));
+    
+    // Verifica se a alocação foi bem-sucedida
+    if (novaSala == NULL) {
+        perror("Erro ao alocar memória para nova sala");
+        exit(EXIT_FAILURE);
+    }
+
+    // Inicializa os campos da nova sala
+    strncpy(novaSala->nome, nome, sizeof(novaSala->nome) - 1);
+    novaSala->nome[sizeof(novaSala->nome) - 1] = '\0'; // Garantir terminação da string
+    novaSala->esquerda = NULL; // Inicialmente sem filhos
+    novaSala->direita = NULL;  // Inicialmente sem filhos
+    
+    return novaSala;
+}
+
+// --- 3. Função de Exploração (explorarSalas) ---
+// Função principal para a navegação interativa na árvore.
+void explorarSalas(Sala *salaAtual) {
+    char escolha;
+
+    // A exploração continua enquanto o nó atual não for uma folha
+    while (salaAtual != NULL) {
+        printf("\nVocê está em: **%s**\n", salaAtual->nome);
+        
+        // Verifica se a sala atual é um nó-folha (sem caminhos)
+        if (salaAtual->esquerda == NULL && salaAtual->direita == NULL) {
+            printf("\n🎉 **Parabéns!** Você chegou a um cômodo que não possui mais caminhos.\n");
+            printf("Fim da exploração.\n");
+            return; // Encerra a exploração
+        }
+
+        // --- Menu de Opções ---
+        printf("\nPara onde deseja ir?\n");
+        if (salaAtual->esquerda != NULL) {
+            printf("  [E] Esquerda (Ir para %s)\n", salaAtual->esquerda->nome);
+        }
+        if (salaAtual->direita != NULL) {
+            printf("  [D] Direita (Ir para %s)\n", salaAtual->direita->nome);
+        }
+        printf("  [S] Sair do programa\n");
+        printf("Sua escolha: ");
+        
+        // Leitura da escolha do usuário
+        if (scanf(" %c", &escolha) != 1) {
+             // Limpar buffer em caso de falha na leitura
+            while ((getchar()) != '\n'); 
+            escolha = ' '; // Força loop ou saída
+        }
+        
+        // Converte para minúsculo para facilitar a comparação
+        escolha = tolower(escolha);
+
+        // --- Lógica de Navegação ---
+        if (escolha == 'e' && salaAtual->esquerda != NULL) {
+            salaAtual = salaAtual->esquerda;
+        } else if (escolha == 'd' && salaAtual->direita != NULL) {
+            salaAtual = salaAtual->direita;
+        } else if (escolha == 's') {
+            printf("\nEncerrando a exploração por escolha do usuário. Adeus!\n");
+            return; // Encerra a exploração
+        } else {
+            // Caso o usuário escolha um caminho inválido ou uma opção não disponível
+            printf("\n⚠️ Opção inválida ou caminho indisponível. Por favor, tente novamente.\n");
+        }
+    }
+}
+
+// --- 4. Função Principal (main) ---
+int main() {
+    printf("--- Detective Quest: Explorando a Mansão ---\n");
+    
+    // --- Montagem da Árvore (Mapa Estático) ---
+    // A. Nível 0 (Raiz)
+    Sala *hallEntrada = criarSala("Hall de Entrada");
+    
+    // B. Nível 1
+    Sala *salaEstar = criarSala("Sala de Estar");
+    Sala *jardim = criarSala("Jardim");
+    hallEntrada->esquerda = salaEstar;
+    hallEntrada->direita = jardim;
+
+    // C. Nível 2
+    Sala *biblioteca = criarSala("Biblioteca");
+    Sala *cozinha = criarSala("Cozinha");
+    salaEstar->esquerda = biblioteca;
+    salaEstar->direita = cozinha; // Cozinha é um nó folha neste exemplo
+    
+    Sala *terraco = criarSala("Terraço"); // Terraço é um nó folha
+    jardim->esquerda = terraco; 
+    // jardim->direita = NULL; // O Jardim não tem caminho à direita
+
+    // D. Nível 3 (Nó-Folha)
+    Sala *escritorio = criarSala("Escritório Secreto"); // Nó folha final
+    biblioteca->esquerda = escritorio; 
+    // biblioteca->direita = NULL; // A Biblioteca não tem caminho à direita
+    
+    // 
+    
+    printf("\n🗺️ O mapa da mansão foi montado. Início da exploração.\n");
+
+    // --- Início da Exploração ---
+    explorarSalas(hallEntrada);
+    
+    // --- Limpeza de Memória ---
+    // Em projetos maiores, uma função de desalocação seria necessária.
+    // Para este exemplo simples e estático, vamos apenas encerrar, mas é crucial
+    // entender que a memória alocada dinamicamente deve ser liberada (free()).
+    // Para simplificação de um projeto de nível novato, esta etapa é omitida.
+    
+    return 0;
+}
